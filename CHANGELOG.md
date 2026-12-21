@@ -11,6 +11,11 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
 
 ## [Unreleased]
 
+### Changed
+
+- The built-in catalog also lists NagyAnyaCsavar, a nut-sorting puzzle for low-vision and older players, with its icon
+  (catalog serial 10).
+
 ## [0.2.1] - 2026-12-21
 
 ### Fixed
