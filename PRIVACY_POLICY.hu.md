@@ -37,7 +37,7 @@ A RepoShelf csak HTTPS-t használ, és csak az alábbi hosztokhoz kapcsolódik. 
 
 | Hoszt | Mire | Mikor |
 |---|---|---|
-| `raw.githubusercontent.com` | az aláírt alkalmazáskatalógus és aláírása; a repóban tárolt README-képek | katalógus: indításkor legfeljebb 6 óránként, a „Katalógus frissítése” gombra és a háttérellenőrzéssel; képek: az adatlap megnyitásakor |
+| `raw.githubusercontent.com` | az aláírt alkalmazáskatalógus és aláírása; a katalógusban szereplő alkalmazásikonok; a repóban tárolt README-képek | katalógus: indításkor legfeljebb 6 óránként, a „Katalógus frissítése” gombra és a háttérellenőrzéssel; ikonok: ha olyan alkalmazás jelenik meg, amelynek ikonja nincs beépítve vagy elmentve, ikonváltozatonként egyszer; képek: az adatlap megnyitásakor |
 | `api.github.com` | repóadatok, kiadások, README, a repó azonosságának ellenőrzése | adatlap megnyitásakor, repó hozzáadásakor, frissítésellenőrzéskor (kézzel vagy a háttérben), letöltés előtt |
 | `github.com`, `*.githubusercontent.com` | APK-fájlok letöltése a GitHub Releases-ből (a GitHub a letöltőszervereire irányít); a GitHubon tárolt képek | amikor te (vagy, ha bekapcsoltad, az automatikus letöltés) letöltesz egy alkalmazást; amikor egy adatlap ilyen képet mutat |
 | bármely más HTTPS-hoszt | más weboldalakról beágyazott README-képek | **csak** azután, hogy az adott adatlapon a „Külső képek betöltése” gombra koppintottál |

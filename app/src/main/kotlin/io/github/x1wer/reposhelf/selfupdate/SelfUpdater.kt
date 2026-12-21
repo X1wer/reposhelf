@@ -152,6 +152,8 @@ class SelfUpdater(
                     return@launch
                 }
                 prepare(available)
+                // Egy gombnyomás (D-153): a felhasználó a letöltést és a telepítést együtt kérte.
+                (_state.value as? SelfUpdateState.Ready)?.let { install(it, unattended = false, withoutSystemPrompt = !core.hasBlockingWarnings()) }
             } finally {
                 busy.unlock()
             }
@@ -160,7 +162,9 @@ class SelfUpdater(
 
     fun install() {
         val ready = _state.value as? SelfUpdateState.Ready ?: return
-        scope.launch { if (busy.tryLock()) try { install(ready, unattended = false) } finally { busy.unlock() } }
+        scope.launch {
+            if (busy.tryLock()) try { install(ready, unattended = false, withoutSystemPrompt = !core.hasBlockingWarnings()) } finally { busy.unlock() }
+        }
     }
 
     /** A felület visszatérésekor: az engedély megadása után a letöltés folytatható. */
@@ -321,14 +325,18 @@ class SelfUpdater(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** 7. lépés. A függő állapot a commit ELŐTT kerül rögzítésre (a folyamat a csere közben leáll). */
-    private suspend fun install(ready: SelfUpdateState.Ready, unattended: Boolean) {
+    /**
+     * 7. lépés. A függő állapot a commit ELŐTT kerül rögzítésre (a folyamat a csere közben leáll).
+     * [unattended]: automatikus (háttérbeli) frissítés. [withoutSystemPrompt]: a rendszer jóváhagyó ablaka elmaradhat, ahol
+     * az Android hivatalosan engedi; a felhasználó gombnyomásánál is (D-153), hiszen ő kérte a frissítést.
+     */
+    private suspend fun install(ready: SelfUpdateState.Ready, unattended: Boolean, withoutSystemPrompt: Boolean = unattended) {
         val facts = ready.prepared.report.facts ?: return
         val to = Version(facts.versionName, facts.versionCode)
         core.markStarting(to, automatic = unattended)
         _state.value = SelfUpdateState.Installing(facts.versionName ?: facts.versionCode.toString(), waitingForUser = false)
         committedFiles = ready.prepared.files
-        when (val start = container.installCoordinator.install(ready.prepared, target(), unattended)) {
+        when (val start = container.installCoordinator.install(ready.prepared, target(), withoutSystemPrompt)) {
             is StepResult.Ok -> core.markCommitted(start.value)
             is StepResult.Blocked -> {
                 finish()

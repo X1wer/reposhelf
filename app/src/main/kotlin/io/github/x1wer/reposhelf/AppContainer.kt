@@ -108,6 +108,9 @@ class AppContainer(private val context: Context) {
         )
     }
 
+    /** Alkalmazásikonok (D-153): telepített ikon, vagy a katalógus kivonattal ellenőrzött ikonja. */
+    val appIcons by lazy { io.github.x1wer.reposhelf.ui.common.AppIcons(context, fetcher, BuildConfig.CATALOG_URL.toHttpUrl()) }
+
     /** A forrásszolgáltatók. Jelenleg csak a GitHub (C. 4.). */
     val sourceProviders by lazy { ProviderRegistry(listOf(GitHubProvider(fetcher))) }
 

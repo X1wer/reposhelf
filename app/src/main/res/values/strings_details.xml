@@ -50,8 +50,6 @@
     <string name="error_details_other">Could not load data from GitHub (%1$s).</string>
 
     <string name="install_section">Installation</string>
-    <string name="action_download_and_check">Download and check</string>
-    <string name="action_download_update">Download update and check</string>
     <string name="preliminary_title">Preliminary estimate (before download)</string>
     <string name="preliminary_note">Not a guarantee: the minimum Android version, the package name and the signature can only be checked after download.</string>
     <string name="pre_format_ok">Installable package found</string>
@@ -127,7 +125,6 @@
     <string name="finding_unexpected_format">The release file has an unexpected format.</string>
     <string name="finding_prerelease">This is a pre-release.</string>
 
-    <string name="action_confirm_install">Install</string>
     <string name="install_blocked">Installation blocked: a critical problem was found.</string>
     <string name="installing">Installing… confirm the installation in the system dialog.</string>
     <string name="install_success">Installed: %1$s</string>
@@ -168,4 +165,20 @@
     <string name="finding_splits_verified_by_system">The split files of the set are checked only by Android during installation (RepoShelf could not check them beforehand).</string>
     <string name="install_start_content_mismatch">the content written to the installer differs from the checked file</string>
 
+
+    <!-- Letisztult adatlap, egy gombnyomásos telepítés (D-153) -->
+    <string name="action_update_to">Update to %1$s</string>
+    <string name="action_update_now">Update now</string>
+    <string name="action_install_now">Install now</string>
+    <string name="action_check_update">Download, check and install the latest version</string>
+    <string name="details_show_more">Show details</string>
+    <string name="details_show_less">Hide details</string>
+    <string name="primary_first_install_note">The first time, Android asks you to confirm the installation.</string>
+    <string name="primary_latest_version">Latest version: %1$s</string>
+    <string name="primary_up_to_date">You have the latest version.</string>
+    <string name="primary_downloading">Downloading… %1$d%%</string>
+    <string name="primary_installing">Installing…</string>
+    <string name="primary_confirm_in_dialog">Please confirm the installation in the window that appears.</string>
+    <string name="primary_ready">The update has been downloaded and checked.</string>
+    <string name="primary_blocked">For your safety, RepoShelf will not install this version. Tap “Show details” to see why.</string>
 </resources>

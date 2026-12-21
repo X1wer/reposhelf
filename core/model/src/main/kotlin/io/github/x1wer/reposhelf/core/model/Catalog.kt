@@ -46,6 +46,11 @@ data class CatalogApp(
     val keywords: List<String>,
     val category: CatalogCategory,
     val assetFilter: String?,
+    /**
+     * Az ikon SHA-256-ja (D-153): a kép a katalógus mellől (`icons/<id>.png`) töltődik, és csak egyező kivonattal
+     * jelenik meg, így az aláírt katalógus a képet is hitelesíti. `null`: nincs ikon.
+     */
+    val iconSha256: String? = null,
 )
 
 /** Egy elfogadott, érvényes katalógus. */

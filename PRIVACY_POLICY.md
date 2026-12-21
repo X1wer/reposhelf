@@ -37,7 +37,7 @@ external README image you explicitly asked to load).
 
 | Host | What for | When |
 |---|---|---|
-| `raw.githubusercontent.com` | the signed app catalog and its signature; README images stored in the repository | catalog: at most every 6 hours on start-up, on "Refresh catalog", and with background checks; images: when you open an app page |
+| `raw.githubusercontent.com` | the signed app catalog and its signature; app icons listed in the catalog; README images stored in the repository | catalog: at most every 6 hours on start-up, on "Refresh catalog", and with background checks; icons: when an app without a built-in or saved icon is shown, once per icon version; images: when you open an app page |
 | `api.github.com` | repository information, releases, README, repository identity checks | when you open an app page, add a repository, check for updates (manually or in the background), before downloading |
 | `github.com`, `*.githubusercontent.com` | downloading APK files from GitHub Releases (GitHub redirects to its download servers); images hosted on GitHub | when you (or, if you enabled it, the automatic download) download an app; when an app page shows such images |
 | any other HTTPS host | images embedded in a README from other websites | **only** after you tap "Load external images" on that page |

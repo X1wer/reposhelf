@@ -67,6 +67,16 @@
     <string name="appearance_dynamic_color">A háttérkép színeinek használata</string>
     <string name="appearance_language">Nyelv</string>
     <string name="language_system">A rendszer szerint</string>
-    <string name="appearance_text_size_note">A betűméret a rendszer betűméret-beállítását követi.</string>
+    <string name="appearance_text_size_note">A méret a telefon saját betűméretét (Android-beállítások → Kijelző) szorozza, így a kettő összeadódik.</string>
 
+
+    <!-- Szövegméret és -vastagság, fejlesztői nézet (D-153) -->
+    <string name="appearance_text_size">Betűméret</string>
+    <string name="text_size_percent">%1$d%%</string>
+    <string name="appearance_text_weight">Betűvastagság</string>
+    <string name="text_weight_normal">Normál</string>
+    <string name="text_weight_semibold">Félkövér</string>
+    <string name="text_weight_bold">Vastag</string>
+    <string name="appearance_text_sample">Minta: így néznek ki a szövegek a RepoShelfben.</string>
+    <string name="appearance_developer_view">Fejlesztői nézet: az adatlapokon minden részlet látszik</string>
 </resources>

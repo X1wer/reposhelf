@@ -53,6 +53,20 @@ class CatalogParserTest {
     }
 
     @Test
+    fun iconSha256_isKeptWhenValid_andDroppedWithoutRejectingTheEntry() {
+        val good = "c".repeat(64)
+        val bytes = catalog(
+            """{"id":"app-a","name":"App a","source":{"provider":"github","repository":"owner/app-a"},"category":"system","iconSha256":"$good"}""",
+            """{"id":"app-b","name":"App b","source":{"provider":"github","repository":"owner/app-b"},"category":"system","iconSha256":"${"C".repeat(64)}"}""",
+            """{"id":"app-c","name":"App c","source":{"provider":"github","repository":"owner/app-c"},"category":"system","iconSha256":"../x"}""",
+            """{"id":"app-d","name":"App d","source":{"provider":"github","repository":"owner/app-d"},"category":"system"}""",
+        )
+        val parsed = assertIs<CatalogParseResult.Parsed>(parser.parse(bytes))
+        assertTrue(parsed.rejected.isEmpty())
+        assertEquals(listOf(good, null, null, null), parsed.catalog.apps.map { it.iconSha256 })
+    }
+
+    @Test
     fun malformedJson_isInvalid() {
         assertEquals(CatalogParseResult.Invalid(InvalidReason.MALFORMED_JSON), parser.parse("{not json".toByteArray()))
         assertEquals(CatalogParseResult.Invalid(InvalidReason.MALFORMED_JSON), parser.parse("[1,2,3]".toByteArray()))

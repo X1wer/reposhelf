@@ -9,6 +9,7 @@ import io.github.x1wer.reposhelf.core.catalog.CatalogSignatureCheck
 import io.github.x1wer.reposhelf.core.catalog.CatalogSignatureVerifier
 import org.junit.Test
 import java.io.File
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -24,6 +25,20 @@ class BundledCatalogTest {
         assertTrue(parsed.catalog.apps.size in 1..10_000)
         assertTrue(parsed.catalog.serial >= BuildConfig.MIN_CATALOG_SERIAL)
         assertTrue(parsed.catalog.apps.all { it.repositoryId != null }, "Minden bejegyzésnek van repositoryId-je")
+    }
+
+    /**
+     * A beépített ikonok (D-153) pontosan a katalógus ikonjai: mindegyik kivonata egyezik a bejegyzés `iconSha256`-jával
+     * (különben a felület nem mutatná meg), és nincs hivatkozás nélküli fájl.
+     */
+    @Test
+    fun bundledIcons_matchTheSignedCatalog() {
+        val parsed = assertIs<CatalogParseResult.Parsed>(CatalogParser().parse(File("src/main/assets/catalog/catalog-v1.json").readBytes()))
+        val expected = parsed.catalog.apps.filter { it.iconSha256 != null }.associate { "${it.id}.png" to it.iconSha256 }
+        val dir = File("src/main/assets/${io.github.x1wer.reposhelf.ui.common.AppIcons.BUNDLED_DIR}")
+        val present = dir.listFiles().orEmpty().associate { it.name to io.github.x1wer.reposhelf.ui.common.AppIcons.sha256(it.readBytes()) }
+        assertEquals(expected, present)
+        assertTrue(dir.listFiles().orEmpty().all { it.length() <= io.github.x1wer.reposhelf.ui.common.AppIcons.MAX_ICON_BYTES })
     }
 
     /** A beépített katalógus aláírása a buildbe fordított kulccsal érvényes, és bájtra egyezik a katalógusrepóéval. */

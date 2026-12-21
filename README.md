@@ -12,7 +12,7 @@ background, only where Android officially allows it.
 [USER_GUIDE.hu.md](USER_GUIDE.hu.md). Adatkezelés: [PRIVACY_POLICY.hu.md](PRIVACY_POLICY.hu.md), felelősségi
 tájékoztató: [DISCLAIMER.hu.md](DISCLAIMER.hu.md).
 
-> **Status: version 0.1.0 is released** (2026-11-14). Everything described as working below has been tested on the
+> **Status: version 0.2.0 is released** (2026-12-21). Everything described as working below has been tested on the
 > Android emulator (Android 9 and Android 17) and with automated tests; nothing has been tested on a physical device
 > yet.
 
@@ -22,8 +22,8 @@ tájékoztató: [DISCLAIMER.hu.md](DISCLAIMER.hu.md).
 
 | File | For whom |
 |---|---|
-| [`RepoShelf-v0.1.0.apk`](https://github.com/X1wer/reposhelf/releases/download/v0.1.0/RepoShelf-v0.1.0.apk) | Recommended. Can update itself from this repository (it asks you on first start). |
-| [`RepoShelf-v0.1.0-fdroid.apk`](https://github.com/X1wer/reposhelf/releases/download/v0.1.0/RepoShelf-v0.1.0-fdroid.apk) | Without self-update. A separate app (`io.github.x1wer.reposhelf.fdroid`); the two do not update each other. |
+| [`RepoShelf-v0.2.0.apk`](https://github.com/X1wer/reposhelf/releases/download/v0.2.0/RepoShelf-v0.2.0.apk) | Recommended. Can update itself from this repository (it asks you on first start). |
+| [`RepoShelf-v0.2.0-fdroid.apk`](https://github.com/X1wer/reposhelf/releases/download/v0.2.0/RepoShelf-v0.2.0-fdroid.apk) | Without self-update. A separate app (`io.github.x1wer.reposhelf.fdroid`); the two do not update each other. |
 
 **How to install:** open this page on your phone, tap the APK to download it, open the downloaded file, and when Android
 asks, allow your browser or file manager to "Install unknown apps". Step by step: [user guide](USER_GUIDE.md#1-installation)
@@ -31,7 +31,7 @@ asks, allow your browser or file manager to "Install unknown apps". Step by step
 
 **Verify (optional):** each release lists the SHA-256 sums of its files. The APKs are signed with the RepoShelf release
 key; certificate SHA-256: `7aa8f53bc27116f891e8539e8f0914918356bbb918e6a0261360552e0d67b3d7`
-(for example `apksigner verify --print-certs RepoShelf-v0.1.0.apk`). The app checks this same key before installing an
+(for example `apksigner verify --print-certs RepoShelf-v0.2.0.apk`). The app checks this same key before installing an
 update of itself.
 
 ## What it does

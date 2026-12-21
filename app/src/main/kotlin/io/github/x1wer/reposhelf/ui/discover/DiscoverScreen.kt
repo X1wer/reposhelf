@@ -3,7 +3,6 @@
 
 package io.github.x1wer.reposhelf.ui.discover
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,11 +11,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -66,6 +63,7 @@ import io.github.x1wer.reposhelf.core.data.catalog.CatalogStatus
 import io.github.x1wer.reposhelf.core.data.catalog.RefreshOutcome
 import io.github.x1wer.reposhelf.core.model.CatalogApp
 import io.github.x1wer.reposhelf.core.model.CatalogCategory
+import io.github.x1wer.reposhelf.ui.common.AppIcon
 import io.github.x1wer.reposhelf.ui.common.describe
 import io.github.x1wer.reposhelf.ui.common.labelRes
 import java.time.Instant
@@ -276,29 +274,23 @@ private fun ResultList(state: DiscoverUiState, onOpenApp: (String) -> Unit) {
 
 @Composable
 private fun AppRow(app: CatalogApp, onClick: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val developerView by remember {
+        (context.applicationContext as io.github.x1wer.reposhelf.RepoShelfApplication).container.appearance.developerView
+    }.collectAsStateWithLifecycle()
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        headlineContent = { Text(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        overlineContent = { Text(stringResource(app.category.labelRes())) },
-        // A rövid leírás és az ikon a repóból jön (3. munkamenet); addig a repó útvonala látszik, kitalált adat nincs.
-        supportingContent = { Text(app.repo.path, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingContent = { LetterAvatar(app.name) },
+        headlineContent = { Text(app.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        // Letisztult lista (D-153): név és kategória; a repó útvonala csak fejlesztői nézetben.
+        supportingContent = {
+            Column {
+                Text(stringResource(app.category.labelRes()))
+                if (developerView) Text(app.repo.path, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        // Bélyegkép (D-153): telepített ikon, a katalógus ellenőrzött ikonja, vagy a név kezdőbetűje (C. 6.2.).
+        leadingContent = { AppIcon(app.name, app.packageName, app.id, app.iconSha256, size = 56.dp) },
     )
-}
-
-/** Helyettesítő ikon (C. 6.2.): a név kezdőbetűje. Dekoratív, a név külön szövegként szerepel. */
-@Composable
-private fun LetterAvatar(name: String) {
-    Box(
-        modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
 }
 
 private fun formatTime(instant: Instant): String =

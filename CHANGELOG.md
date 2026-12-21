@@ -11,10 +11,27 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- Text size (100–200%, on top of the system font size) and text thickness (normal, semi-bold, bold) in Settings →
+  Appearance, with a live sample; the appearance settings are now at the top of Settings.
+- App icons in the catalog list and on app pages: Android's own icon for installed apps, otherwise the icon from the
+  signed catalog (shown only if its SHA-256 matches the catalog), otherwise the first letter of the name.
+- "Developer view" setting: app pages open with all details, and the catalog list shows repository paths.
+
 ### Changed
 
-- The built-in catalog lists the maintainer's own Android apps (Card Duel, Headphone Alarm, YTDLP Studio) instead of the
-  ten sample entries (catalog serial 6).
+- Simpler app page: one big button (Install / Update to … / Open), a short description, and "Show details" for
+  everything else (verification report, release, rules, release notes, README).
+- One tap installs: the button downloads, checks and installs in one go (split APK sets still ask for confirmation).
+  The same applies to RepoShelf's own update ("Download and install").
+- Updates started by the user skip Android's confirmation window where Android officially allows it
+  (`USER_ACTION_NOT_REQUIRED`: RepoShelf is the installer, Android 12+); first installations, and apps with an open
+  critical security warning, still show it.
+- The built-in catalog lists the maintainer's own Android apps (Card Duel, Headphone Alarm, Mahjong Nagyi, Orotund,
+  YTDLP Studio) with their icons instead of the ten sample entries (catalog serial 9).
 - Release notes: hand-wrapped CHANGELOG lines are joined, links to repository files point to the tagged version, and a
   "Verification" section lists the signing certificate fingerprint and the SHA-256 sums of the APKs.
 

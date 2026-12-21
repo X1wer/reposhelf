@@ -190,6 +190,8 @@ class CatalogParser(
                 keywords = keywords.distinct(),
                 category = CatalogCategory.fromId(dto.category),
                 assetFilter = assetFilter,
+                // Az ikon nem lényeges adat: hibás kivonatnál a bejegyzés megmarad, csak ikon nélkül (D-153).
+                iconSha256 = dto.iconSha256?.takeIf { SHA256_PATTERN.matches(it) },
             ),
         )
     }

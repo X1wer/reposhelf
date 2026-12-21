@@ -82,7 +82,7 @@
     <string name="self_state_install_failed">A telepítés nem sikerült: %1$s</string>
     <string name="self_state_cancelled">A telepítés megszakítva.</string>
     <string name="self_state_interrupted">A legutóbbi saját frissítés (%1$s) nem fejeződött be. Újra elindíthatod.</string>
-    <string name="self_download">Letöltés és ellenőrzés</string>
+    <string name="self_download">Letöltés és telepítés</string>
     <string name="self_install">Telepítés</string>
     <string name="self_allow">Telepítés engedélyezése</string>
     <string name="self_reason_unknown">ismeretlen ok</string>
