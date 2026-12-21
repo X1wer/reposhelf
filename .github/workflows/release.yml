@@ -124,7 +124,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/RepoShelf-$TAG.apk"
+          # Az alapváltozat neve „-universal” (D-155): a 0.1.0–0.2.0 saját frissítése szűrő nélkül választ, és csak így
+          # különbözteti meg az F-Droid-változattól (a „universal” jelölésű APK előbbre kerül a jelölés nélkülinél).
+          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/RepoShelf-$TAG-universal.apk"
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "dist/RepoShelf-$TAG-fdroid.apk"
           python3 -I tools/release_tools.py sums dist/*.apk --out dist/SHA256SUMS
           # A leírás végére a „Verification” szakasz: a release-tanúsítvány ujjlenyomata és az ellenőrzőösszegek.

@@ -31,7 +31,7 @@ Tartalom:
 alkalmazásoknak.
 
 A RepoShelf APK-ként, a GitHub Releases oldalán érhető el: **[legújabb kiadás](https://github.com/X1wer/reposhelf/releases/latest)** (a 0.1.0-s verzió
-2026-11-14-én jelent meg). Az alapváltozat fájlja `RepoShelf-vX.Y.Z.apk`, a saját frissítés nélküli változaté
+2026-11-14-én jelent meg). Az alapváltozat fájlja `RepoShelf-vX.Y.Z-universal.apk` (a 0.2.1 előtt `RepoShelf-vX.Y.Z.apk`), a saját frissítés nélküli változaté
 `RepoShelf-vX.Y.Z-fdroid.apk`.
 
 1. Töltsd le az APK-t a kiadás oldaláról. Minden kiadásban van egy `SHA256SUMS` fájl is; ha szeretnéd, vesd össze vele a

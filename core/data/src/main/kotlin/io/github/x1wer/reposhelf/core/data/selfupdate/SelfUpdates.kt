@@ -43,11 +43,20 @@ data class SelfUpdateConfig(
     val versionName: String,
     /** A buildbe fordított aláíró-ujjlenyomatok; üres lista: a futó példány saját aláírója az elvárt. */
     val pinnedSigners: List<String>,
+    /**
+     * A saját kiadás állományneve (D-155). A kiadásban több APK van (az alap- és az F-Droid-változat), ezek ABI-jelölés
+     * nélkül egyenrangúak lennének, és a választás kétértelmű maradna („nincs telepíthető kiadás”). A szűrő csak az
+     * alapváltozatot engedi: `RepoShelf-vX.Y.Z-universal.apk` (0.2.1-től) vagy `RepoShelf-vX.Y.Z.apk` (korábban).
+     */
+    val assetFilter: String? = RELEASE_ASSET_FILTER,
 ) {
     val enabled: Boolean get() = repo != null
 
     companion object {
         private val SHA256 = Regex("^[0-9a-f]{64}$")
+
+        /** Az alapváltozat kiadási állománya (a release-workflow „Collect assets” lépésével egyezően). */
+        const val RELEASE_ASSET_FILTER = "^RepoShelf-v[0-9.]+(-universal|)\\.apk$"
 
         /** A BuildConfig szöveges értékeiből. Érvénytelen repó → kikapcsolt saját frissítés (biztonságos alapérték). */
         fun from(repo: String, signers: String, packageName: String, versionCode: Long, versionName: String) = SelfUpdateConfig(
@@ -107,7 +116,7 @@ class SelfUpdates(
         val repo = config.repo ?: return UpdateCheck(UpdateStatus.ERROR, null, null, null, emptyList(), UpdateFailure.Other("disabled"))
         val (repoId, ownerId) = settings.selfRepoIdentity()
         val source = TrackedSource(repo, repoId?.let(::ProviderRepoId), ownerId, includePrereleases = false)
-        val check = checker.check(UpdateCheckInput(source, InstalledVersion(config.versionCode, config.versionName, null), null, device()))
+        val check = checker.check(UpdateCheckInput(source, InstalledVersion(config.versionCode, config.versionName, null), config.assetFilter, device()))
         val found = check.discovery
         // Az első sikeres ellenőrzéskor rögzített azonosító: ettől kezdve az azonos nevű, más repó kritikus eset.
         if (found != null && found.identity == RepoIdentity.FIRST_SEEN) settings.setSelfRepoIdentity(found.repo.id.value, found.repo.ownerId)

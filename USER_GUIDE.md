@@ -31,7 +31,7 @@ Contents:
 download.
 
 RepoShelf is distributed as an APK on its GitHub Releases page: **[latest release](https://github.com/X1wer/reposhelf/releases/latest)** (version 0.1.0
-was released on 2026-11-14). The standard build is `RepoShelf-vX.Y.Z.apk`; the build without self-update is
+was released on 2026-11-14). The standard build is `RepoShelf-vX.Y.Z-universal.apk` (before 0.2.1: `RepoShelf-vX.Y.Z.apk`); the build without self-update is
 `RepoShelf-vX.Y.Z-fdroid.apk`.
 
 1. Download the APK from the release page. Each release also lists a `SHA256SUMS` file; if you want, compare the
