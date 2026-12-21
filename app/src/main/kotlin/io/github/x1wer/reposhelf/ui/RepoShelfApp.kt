@@ -18,8 +18,8 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavHostController
 import androidx.compose.material.icons.Icons
@@ -134,16 +134,23 @@ fun RepoShelfApp(
     Scaffold(
         bottomBar = {
             if (!wide) {
-                NavigationBar {
-                    TopLevelDestination.entries.forEach { destination ->
-                        NavigationBarItem(
-                            selected = currentDestination.isIn(destination),
-                            onClick = { navController.openTopLevel(destination) },
-                            // A felirat mindig látszik, így a TalkBack is felolvassa; az ikon ezért dekoratív. Nagy
-                            // betűmérettel a felirat egy sorban marad, levágva (a TalkBack a teljes szöveget olvassa).
-                            icon = { Icon(destination.icon, contentDescription = null) },
-                            label = { Text(stringResource(destination.barLabelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        )
+                // Az öt felirat csak korlátozott méretig fér el egymás mellett: a sávban a betűskála legfeljebb
+                // [MAX_BAR_FONT_SCALE] (D-153), így nagy szövegméretnél sem vágódik le („Disc…”).
+                val density = LocalDensity.current
+                val barDensity = remember(density) {
+                    if (density.fontScale > MAX_BAR_FONT_SCALE) androidx.compose.ui.unit.Density(density.density, MAX_BAR_FONT_SCALE) else density
+                }
+                androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides barDensity) {
+                    NavigationBar {
+                        TopLevelDestination.entries.forEach { destination ->
+                            NavigationBarItem(
+                                selected = currentDestination.isIn(destination),
+                                onClick = { navController.openTopLevel(destination) },
+                                // A felirat mindig látszik, így a TalkBack is felolvassa; az ikon ezért dekoratív.
+                                icon = { Icon(destination.icon, contentDescription = null) },
+                                label = { BarLabel(stringResource(destination.barLabelRes)) },
+                            )
+                        }
                     }
                 }
             }
@@ -160,7 +167,7 @@ fun RepoShelfApp(
                         selected = currentDestination.isIn(destination),
                         onClick = { navController.openTopLevel(destination) },
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.barLabelRes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        label = { BarLabel(stringResource(destination.barLabelRes)) },
                     )
                 }
             }
@@ -224,4 +231,24 @@ fun RepoShelfApp(
       }
       }
     }
+}
+
+/** Az alsó navigációs sáv feliratainak legnagyobb betűskálája (D-153). */
+private const val MAX_BAR_FONT_SCALE = 1.5f
+
+/**
+ * A navigációs felirat egy sorban, levágás nélkül (D-153): ha a választott betűméreten nem fér el (hosszabb magyar
+ * szavak, nagy szövegméret), annyira kisebbedik, amennyi kell. A TalkBack a teljes szöveget olvassa.
+ */
+@Composable
+private fun BarLabel(text: String) {
+    val style = androidx.compose.material3.LocalTextStyle.current
+    val color = androidx.compose.material3.LocalContentColor.current
+    androidx.compose.foundation.text.BasicText(
+        text = text,
+        style = style.copy(color = color),
+        maxLines = 1,
+        softWrap = false,
+        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }

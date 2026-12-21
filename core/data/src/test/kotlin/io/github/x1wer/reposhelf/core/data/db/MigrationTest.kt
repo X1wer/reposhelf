@@ -27,6 +27,37 @@ import kotlin.test.assertTrue
 @Config(sdk = [35])
 class MigrationTest {
 
+    private companion object {
+        /** Az AppDatabase jelenlegi verziója. */
+        const val LATEST_VERSION = 8
+    }
+
+    @Test
+    fun version7_migratesTo8_catalogRowsKeepTheirDataAndHaveNoIconYet() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file = context.getDatabasePath("migration-test-7.db").apply { parentFile?.mkdirs(); delete() }
+        createVersion(file, 7) { db ->
+            db.execSQL(
+                """INSERT INTO catalog_app (catalogId, name, provider, repoOwner, repoName, repositoryId, packageName,
+                   signingCertSha256, minVersionCode, keywords, category, assetFilter, searchName, searchKeywords)
+                   VALUES ('aegis', 'Aegis', 'github', 'beemdevelopment', 'Aegis', 6, 'com.beemdevelopment.aegis', '', NULL, '', 'security', NULL, 'aegis', '')""",
+            )
+        }
+        val db = Room.databaseBuilder(context, AppDatabase::class.java, file.path).build()
+        try {
+            val app = assertNotNull(db.catalogDao().byId("aegis"))
+            assertEquals("com.beemdevelopment.aegis", app.packageName)
+            assertNull(app.iconSha256)
+            assertEquals(listOf("aegis"), db.catalogDao().searchFts("aegis*", null, 10).map { it.catalogId })
+            db.openHelper.writableDatabase.execSQL("UPDATE catalog_app SET iconSha256 = '${"a".repeat(64)}' WHERE catalogId = 'aegis'")
+            assertEquals("a".repeat(64), db.catalogDao().byId("aegis")?.iconSha256)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
+        } finally {
+            db.close()
+            file.delete()
+        }
+    }
+
     private fun createVersion1(file: File) = createVersion(file, 1) { db ->
         db.execSQL(
             """INSERT INTO catalog_app (catalogId, name, provider, repoOwner, repoName, repositoryId, packageName,
@@ -85,7 +116,7 @@ class MigrationTest {
             assertEquals("aa", dao.pin("com.example")?.certsSha256)
             dao.upsertNotification(NotificationLogEntity("update:7", "release:1", 1))
             assertEquals("release:1", dao.notification("update:7")?.stateHash)
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
             file.delete()
@@ -105,7 +136,7 @@ class MigrationTest {
             assertEquals("aa", db.trackedAppDao().pin("com.example")?.certsSha256)
             assertEquals("release:2", db.trackedAppDao().notification("update:1")?.stateHash)
             db.safetyDao().insertHistory(UpdateHistoryEntity(trackedAppId = 1, appName = "A", packageName = "com.example", fromVersionName = "1", fromVersionCode = 1, toVersionName = "2", toVersionCode = 2, atMillis = 5, outcome = "SUCCESS", failureCode = null, failureMessage = null, method = "MANUAL"))
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
             file.delete()
@@ -128,7 +159,7 @@ class MigrationTest {
             }
             assertEquals(null, store.read("a"), "a felső korlát fölött a legrégebbi törlődik")
             assertEquals("{}", store.read("c")?.payload)
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
             file.delete()
@@ -152,7 +183,7 @@ class MigrationTest {
             assertNull(tracked.pin("com.beemdevelopment.aegis"))
             tracked.upsertPin(SignerPinEntity("com.beemdevelopment.aegis", "ab", "FIRST_INSTALL_VIA_US", 1, null))
             assertEquals("ab", tracked.pin("com.beemdevelopment.aegis")?.certsSha256)
-            assertTrue(db.openHelper.readableDatabase.version == 7)
+            assertTrue(db.openHelper.readableDatabase.version == LATEST_VERSION)
         } finally {
             db.close()
             file.delete()
@@ -174,7 +205,7 @@ class MigrationTest {
             assertNull(pin.highestVersionCode, "a meglévő pin legnagyobb verziókódja az első megfigyeléskor töltődik ki")
             dao.upsertPin(pin.copy(highestVersionCode = 42))
             assertEquals(42L, dao.pin("com.example")?.highestVersionCode)
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
             file.delete()
@@ -209,7 +240,7 @@ class MigrationTest {
             db.catalogDao().clearCatalog()
             assertNull(db.catalogDao().state())
             assertNull(db.catalogDao().byId("aegis"))
-            assertEquals(7, db.openHelper.readableDatabase.version)
+            assertEquals(LATEST_VERSION, db.openHelper.readableDatabase.version)
         } finally {
             db.close()
             file.delete()

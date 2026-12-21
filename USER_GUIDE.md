@@ -72,7 +72,8 @@ The main screens are: **Discover**, **My apps**, **Updates**, **My sources** (sh
 
 ## 3. Browsing the catalog
 
-**Discover** shows the catalog.
+**Discover** shows the catalog: each app with its icon, name and category (the repository path appears in developer
+view, see [Settings](#10-settings)).
 
 - **Search** ("Search apps") finds apps by name, keyword or category. Partial words work ("gall" finds "Gallery"), several
   words narrow the results, and accents and letter case are ignored ("terkep" finds "Térkép"). Searching uses only the
@@ -87,10 +88,13 @@ The main screens are: **Discover**, **My apps**, **Updates**, **My sources** (sh
 > "Being listed in the catalog is not a security certification." The catalog only records which repository an app comes
 > from (and, for some apps, its package name and signing key). See [DISCLAIMER.md](DISCLAIMER.md).
 
+**Icons:** for an installed app RepoShelf shows Android's own icon. Otherwise it shows the icon stored in the signed
+catalog – only if it matches the checksum recorded in the catalog – or, if there is none, the first letter of the name.
+
 Tap an app to open its **app page**. The page loads from GitHub: developer, repository, license, description, latest
 release and its date, release notes, download size, and the project's README. When something is missing, the page says
-so ("The repository has no description.", "License: not specified", "No icon available") – RepoShelf never makes up data.
-Apps usually have no icon before installation; images from the README are shown instead of screenshots.
+so ("The repository has no description.", "License: not specified") – RepoShelf never makes up data. Images from the
+README are shown instead of screenshots.
 
 **README display:** the README is shown as formatted text without a web browser engine. Images hosted on GitHub load
 automatically; images from other websites are only loaded when you tap "Load external images", because loading them
@@ -101,19 +105,35 @@ and ask before opening ("Open this external link?").
 
 ## 4. Installing apps
 
-On the app page, under **Installation**:
+The app page is deliberately simple: the app's icon and name at the top, then **one big button**, a short description
+and **Show details**.
+
+- The big button says **Install** (not installed yet), **Update to …** (a newer version is available) or **Open** (you
+  already have the latest version). **One tap does everything:** download, check and install. Meanwhile the button area
+  shows what is happening ("Downloading… 45%", "Checking the downloaded package…", "Installing…").
+- The first time, RepoShelf explains that it needs the "Install unknown apps" permission; "Open settings" takes you to
+  the system switch. Allow it for RepoShelf and come back: the installation continues by itself.
+- **The first installation** of an app always needs your confirmation in Android's own window ("The first time, Android
+  asks you to confirm the installation.").
+- **Updates** of an app that RepoShelf installed go through **without Android's confirmation window** where Android
+  officially allows it (Android 12+, RepoShelf is the app's installer, and the update targets a recent Android version –
+  see [section 8](#8-automatic-updates)). Otherwise Android shows its window; that is normal. While a critical security
+  warning is open for the app, Android's window is always shown.
+- If a check fails, nothing is installed: "For your safety, RepoShelf will not install this version. Tap “Show details”
+  to see why."
+- After installation the big button becomes **Open**. If your launcher supports it, RepoShelf offers "Add shortcut" –
+  only needed if the launcher did not add an icon by itself.
+
+**Show details** opens everything else (in developer view it is open by default):
 
 1. **Preliminary estimate (before download)** shows what can be known before downloading: whether there is an installable
    package, whether it was built for your device's processor, whether there is enough storage, and whether it is a
    pre-release. "Not a guarantee": the minimum Android version, the package name and the signature are checked after the
    download.
-2. Tap **Download and check**. The first time, RepoShelf explains that it needs the "Install unknown apps" permission;
-   "Open settings" takes you to the system switch. Allow it for RepoShelf. Every installation still needs your
-   confirmation.
-3. Before downloading, RepoShelf checks that the repository is still the same one (its permanent GitHub ID). If this
+2. Before downloading, RepoShelf checks that the repository is still the same one (its permanent GitHub ID). If this
    cannot be checked right now (no connection, request limit reached), nothing is downloaded.
-4. The download comes directly from GitHub over HTTPS. If it is interrupted, "Retry" continues where it stopped.
-5. **Actual check (downloaded package)** lists every check with its result (OK / Warning / Failed / Not checked): file
+3. The download comes directly from GitHub over HTTPS. If it is interrupted, "Retry" continues where it stopped.
+4. **Actual check (downloaded package)** lists every check with its result (OK / Warning / Failed / Not checked): file
    size, SHA-256 of the downloaded file, the checksum published by GitHub, package structure, package name, version code,
    minimum and target Android version, processor architecture, and the **signature in three separate levels**:
    1. *Technical validity of the signature* – checked by Android's own verifier.
@@ -122,10 +142,10 @@ On the app page, under **Installation**:
    3. *Publisher trust* – "Cannot be verified cryptographically". RepoShelf shows the source; it does not rate apps as
       "safe".
    The signer certificate's SHA-256 fingerprint is shown, so you can compare it with the one the developer publishes.
-6. Tap **Install**. Android shows its own confirmation dialog. If a critical problem was found, the button is replaced by
-   "Installation blocked: a critical problem was found."
-7. After installation RepoShelf reads the installed version back and confirms it. "Open" starts the app. If your launcher
-   supports it, RepoShelf offers "Add shortcut" – only needed if the launcher did not add an icon by itself.
+   The result stays visible after the installation.
+5. Following, favorites, the per-app update rules, the release (with "Use pre-release" when there is one), the release
+   notes and the README. "Download, check and install the latest version" reinstalls the selected release even when the
+   big button says "Open".
 
 **Several packages in one release:** RepoShelf picks the package for your processor (for example `arm64-v8a`, or a
 "universal" APK). If it cannot decide, it asks you to choose ("Choose a package"). App bundles (`.aab`) and archive
@@ -282,11 +302,15 @@ RepoShelf uses seven notification channels, which you can turn on or off one by 
 **Notifications**
 - "Notify about available updates" and a link to the system notification settings.
 
-**Appearance**
+**Appearance** (at the top of Settings)
+- "Text size": 100% to 200%. It multiplies the phone's own font size (Android Settings → Display), so the two add up.
+- "Text thickness": Normal, Semi-bold or Bold – every text in RepoShelf becomes at least that thick.
+- A sample line shows the result immediately.
 - "Theme": system default, light or dark. "Use colors from the wallpaper" (Android 12+).
 - "Language": system default, English or Magyar. On Android 13+ this is the same as the app language in Android's
   settings.
-- Text size follows the system font size.
+- "Developer view: show all details on app pages": app pages open with every detail, and the catalog list also shows
+  the repository path. Off by default.
 
 **Export and import**
 - "Export…" saves your followed and favorite apps, your own sources and the per-app rules into a file you choose. The
@@ -299,7 +323,7 @@ RepoShelf uses seven notification channels, which you can turn on or off one by 
 
 **RepoShelf updates** (GitHub build)
 - "Check for RepoShelf updates automatically" (your answer to the first-start question), "Check now", then "Download and
-  verify" and "Install". RepoShelf updates itself with the same checks as other apps; the signing key must match the
+  install" (one tap; "Install" appears only when the update was prepared in the background). RepoShelf updates itself with the same checks as other apps; the signing key must match the
   installed RepoShelf. In the F-Droid build this section says "Self-update is not available in this build."
 
 **About**
@@ -348,7 +372,7 @@ time, result ("Successful", "Failed", "Cancelled", "Blocked"), a short reason, a
 | Problem | Explanation |
 |---|---|
 | "Permission needed" before downloading | Allow RepoShelf under Settings → "Install unknown apps" ("Open settings"). |
-| An installed app shows "Not installed (or not visible to RepoShelf)" | RepoShelf can only see apps with a launcher icon, and for catalog apps it learns the package name from the first checked download. Use "Download and check" once. |
+| An installed app shows "Not installed (or not visible to RepoShelf)" | RepoShelf can only see apps with a launcher icon, and for catalog apps it learns the package name from the first checked download. Tap "Install" once: RepoShelf learns the package name from the checked download (if the same version is already installed, Android simply reinstalls it). |
 | "GitHub API limit reached" | The anonymous limit is 60 requests per hour per IP address, shared with other devices on your network (for example mobile carriers' shared addresses). Wait until the time shown. |
 | "This repository has no release with an installable Android package (APK)" | The project publishes no APK on GitHub Releases. RepoShelf does not build from source code. |
 | The release only contains an `.aab`, `.apks` or `.xapk` | These formats cannot be installed by RepoShelf. |

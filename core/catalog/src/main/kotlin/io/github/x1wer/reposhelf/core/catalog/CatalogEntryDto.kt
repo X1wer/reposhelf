@@ -17,6 +17,8 @@ internal data class CatalogEntryDto(
     val keywords: List<String> = emptyList(),
     val category: String,
     val assetFilter: String? = null,
+    /** Az ikon (`icons/<id>.png` a katalógus mellett) SHA-256-ja, kisbetűs hex (D-153). */
+    val iconSha256: String? = null,
 )
 
 @Serializable

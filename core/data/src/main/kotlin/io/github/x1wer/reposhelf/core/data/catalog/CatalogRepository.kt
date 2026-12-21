@@ -336,6 +336,7 @@ internal fun CatalogApp.toEntity(): CatalogAppEntity {
         assetFilter = assetFilter,
         searchName = index.name,
         searchKeywords = index.keywords,
+        iconSha256 = iconSha256,
     )
 }
 
@@ -352,5 +353,6 @@ internal fun CatalogAppEntity.toModelOrNull(): CatalogApp? = runCatching {
         keywords = keywords.split(CatalogAppEntity.KEYWORD_SEPARATOR).filter { it.isNotEmpty() },
         category = CatalogCategory.fromId(category),
         assetFilter = assetFilter,
+        iconSha256 = iconSha256,
     )
 }.getOrNull()

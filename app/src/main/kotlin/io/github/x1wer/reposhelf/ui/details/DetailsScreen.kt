@@ -27,6 +27,14 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import io.github.x1wer.reposhelf.core.update.InstallStart
+import io.github.x1wer.reposhelf.core.update.VersionVerdict
+import io.github.x1wer.reposhelf.ui.common.AppIcon
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -141,35 +149,51 @@ private fun DetailsContent(state: DetailsUiState, vm: DetailsViewModel, onBack: 
             )
         },
     ) { padding ->
+        val context = LocalContext.current
+        val appearance = (context.applicationContext as RepoShelfApplication).container.appearance
+        val developerView by appearance.developerView.collectAsStateWithLifecycle()
+        // Letisztult adatlap (D-153): a részletek alapból csukva (fejlesztői nézetben nyitva).
+        var expanded by rememberSaveable(developerView) { mutableStateOf(developerView) }
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { Header(state) }
             if (state.notFound) item { Text(stringResource(R.string.details_app_not_found), color = MaterialTheme.colorScheme.error) }
-            if (state.loading) item { Column { LinearProgressIndicator(Modifier.fillMaxWidth()); Text(stringResource(R.string.details_loading)) } }
             item { Errors(state, onRetry = { vm.load(force = true) }) }
-            item { Info(state) }
-            item { TrackingRow(state, vm) }
+            // A biztonsági jelzések a letisztult nézetben is látszanak (C. 19–20.).
             item { RepoStateNotice(state, vm) }
-            // Biztonsági figyelmeztetések (C. 20.) nyugtázással; a kritikus eset nyugtázás után is tiltja az automatikus telepítést.
             items(warnings, key = { "warning-${it.id}" }) { warning ->
                 io.github.x1wer.reposhelf.ui.safety.WarningCard(warning, showAppName = false, onAcknowledge = { vm.acknowledgeWarning(warning.id) })
             }
-            item { RulesSection(state, vm) }
-            item { ReleaseInfo(state, vm) }
-            item { InstallSection(state, vm) }
-            state.releaseNotes?.let { notes ->
-                item { SectionTitle(stringResource(R.string.details_release_notes)) }
-                item { MarkdownView(notes, state.showExternalImages, vm::showExternalImages) }
+            item { PrimaryAction(state, vm) }
+            item { ShortDescription(state) }
+            if (state.subject != null) {
+                item {
+                    OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
+                        Text(stringResource(if (expanded) R.string.details_show_less else R.string.details_show_more), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
             }
-            item { SectionTitle(stringResource(R.string.details_readme)) }
-            item {
-                val readme = state.readme
-                when {
-                    readme == null -> Text(stringResource(R.string.details_readme_missing))
-                    else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (readme.restricted) Text(stringResource(R.string.details_readme_restricted), color = MaterialTheme.colorScheme.error)
-                        Text(stringResource(R.string.details_screenshots_note), style = MaterialTheme.typography.bodySmall)
-                        if (!state.showExternalImages) Text(stringResource(R.string.details_external_images_note), style = MaterialTheme.typography.bodySmall)
-                        MarkdownView(readme, state.showExternalImages, vm::showExternalImages)
+            if (expanded) {
+                item { Info(state) }
+                item { TrackingRow(state, vm) }
+                item { RulesSection(state, vm) }
+                item { ReleaseInfo(state, vm) }
+                item { TechnicalSection(state) }
+                state.releaseNotes?.let { notes ->
+                    item { SectionTitle(stringResource(R.string.details_release_notes)) }
+                    item { MarkdownView(notes, state.showExternalImages, vm::showExternalImages) }
+                }
+                item { SectionTitle(stringResource(R.string.details_readme)) }
+                item {
+                    val readme = state.readme
+                    when {
+                        readme == null -> Text(stringResource(R.string.details_readme_missing))
+                        else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (readme.restricted) Text(stringResource(R.string.details_readme_restricted), color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.details_screenshots_note), style = MaterialTheme.typography.bodySmall)
+                            if (!state.showExternalImages) Text(stringResource(R.string.details_external_images_note), style = MaterialTheme.typography.bodySmall)
+                            MarkdownView(readme, state.showExternalImages, vm::showExternalImages)
+                        }
                     }
                 }
             }
@@ -185,22 +209,20 @@ private fun SectionTitle(text: String) {
 @Composable
 private fun Header(state: DetailsUiState) {
     val app = state.subject ?: return
-    val iconDescription = stringResource(R.string.details_icon_missing)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Helyettesítő ikon (C. 6.2.): a GitHub-repónak nincs szabványos alkalmazásikonja.
-        Box(
-            Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape).semantics { contentDescription = iconDescription },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(app.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?", style = MaterialTheme.typography.headlineSmall)
-        }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        AppIcon(app.name, app.packageName, app.catalogApp?.id, app.catalogApp?.iconSha256, size = 72.dp)
         Column {
             Text(app.name, style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.details_developer, app.repo.owner), style = MaterialTheme.typography.bodyMedium)
-            app.category?.let { Text(stringResource(it.labelRes()), style = MaterialTheme.typography.labelMedium) }
-                ?: Text(stringResource(R.string.origin_user), style = MaterialTheme.typography.labelMedium)
         }
     }
+}
+
+/** Rövid leírás (D-153): a repó saját egysoros leírása, a letisztult nézet része. */
+@Composable
+private fun ShortDescription(state: DetailsUiState) {
+    if (state.subject == null || state.loading && state.repo == null) return
+    Text(state.repo?.description ?: stringResource(R.string.details_description_missing), style = MaterialTheme.typography.bodyLarge)
 }
 
 @Composable
@@ -230,7 +252,7 @@ private fun errorText(error: DetailsError): String = when (error) {
 private fun Info(state: DetailsUiState) {
     val app = state.subject ?: return
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(state.repo?.description ?: stringResource(R.string.details_description_missing), style = MaterialTheme.typography.bodyLarge)
+        Text(app.category?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.origin_user), style = MaterialTheme.typography.labelLarge)
         Text(stringResource(R.string.details_repository, app.repo.path), style = MaterialTheme.typography.bodySmall)
         Text(
             state.repo?.licenseSpdx?.let { stringResource(R.string.details_license, it) } ?: stringResource(R.string.details_license_unknown),
@@ -391,6 +413,10 @@ private fun ReleaseInfo(state: DetailsUiState, vm: DetailsViewModel) {
                 ?: stringResource(R.string.details_not_installed),
             style = MaterialTheme.typography.bodySmall,
         )
+        // Fejlesztőknek: a kiválasztott kiadás letöltése és ellenőrzése akkor is, ha a fő gomb épp „Megnyitás” (D-153).
+        if (state.installed != null && state.install == InstallUiState.Idle && state.versionVerdict != VersionVerdict.NEWER) {
+            TextButton(onClick = vm::onInstallClicked, enabled = state.canStartInstall) { Text(stringResource(R.string.action_check_update)) }
+        }
     }
 }
 
@@ -400,109 +426,210 @@ private fun selectedAssets(selection: AssetSelection?) = when (selection) {
     else -> null
 }
 
+/**
+ * A fő művelet (D-153): egyetlen nagy gomb – telepítés, frissítés vagy megnyitás –, és a folyamat állapota közérthetően.
+ * A gomb a letöltést, az ellenőrzést és a telepítést egyben indítja; a vizsgálat részletei a „Részletek” alatt vannak.
+ */
 @Composable
-private fun InstallSection(state: DetailsUiState, vm: DetailsViewModel) {
-    if (state.release == null) return
+private fun PrimaryAction(state: DetailsUiState, vm: DetailsViewModel) {
+    val subject = state.subject ?: return
     val context = LocalContext.current
-    val app = LocalContext.current.applicationContext as RepoShelfApplication
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(R.string.install_section))
-            when (val install = state.install) {
-                InstallUiState.Idle, is InstallUiState.ChoosingAsset, is InstallUiState.NeedsPermission -> {
-                    Button(onClick = vm::onInstallClicked, enabled = state.selection !is AssetSelection.NoInstallable && state.selection != null && !state.installBlockedByRepo) {
-                        Text(stringResource(if (state.installed != null) R.string.action_download_update else R.string.action_download_and_check))
+    val app = context.applicationContext as RepoShelfApplication
+    if (state.loading && state.release == null) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(stringResource(R.string.details_loading))
+        }
+        return
+    }
+    val release = state.release
+    if (release == null) {
+        state.resolved?.let { resolved ->
+            Text(
+                stringResource(if (resolved.hasAnyRelease) R.string.details_no_installable else R.string.details_no_releases),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        OpenButton(subject, state, app, primary = true)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when (val install = state.install) {
+            InstallUiState.Idle, is InstallUiState.ChoosingAsset, is InstallUiState.NeedsPermission -> {
+                val verdict = state.versionVerdict
+                when {
+                    state.installed == null -> {
+                        BigButton(stringResource(R.string.action_install), enabled = state.canStartInstall, onClick = vm::onInstallClicked)
+                        Text(stringResource(R.string.primary_first_install_note), style = MaterialTheme.typography.bodyMedium)
                     }
-                    Preliminary(state.preliminary)
-                }
-                is InstallUiState.Downloading -> {
-                    LinearProgressIndicator(progress = { if (install.total > 0) install.done.toFloat() / install.total else 0f }, modifier = Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.downloading, Formatter.formatShortFileSize(context, install.done), Formatter.formatShortFileSize(context, install.total)))
-                }
-                InstallUiState.Verifying -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.verifying))
-                }
-                is InstallUiState.Verified -> {
-                    if (state.readyFromBackground) Text(stringResource(R.string.details_ready_from_background), style = MaterialTheme.typography.bodySmall)
-                    Report(install.prepared.report, state.subject?.repo?.path.orEmpty())
-                    // Split-készlet: a kiegészítő állományokat csak a rendszer ellenőrzi; telepítés előtt kifejezett megerősítés (D-128).
-                    val splitRisk = install.prepared.report.systemVerifiedSplits > 0
-                    var confirmSplits by remember(install) { mutableStateOf(false) }
-                    if (splitRisk) SplitSetNotice()
-                    Button(onClick = { if (splitRisk) confirmSplits = true else vm.onConfirmInstall() }) { Text(stringResource(R.string.action_confirm_install)) }
-                    if (confirmSplits) {
-                        AlertDialog(
-                            onDismissRequest = { confirmSplits = false },
-                            title = { Text(stringResource(R.string.split_confirm_title)) },
-                            text = { Text(stringResource(R.string.split_confirm_text)) },
-                            confirmButton = {
-                                ObscuredTouchGuard()
-                                TextButton(onClick = { confirmSplits = false; vm.onConfirmInstall(splitRiskAccepted = true) }) {
-                                    Text(stringResource(R.string.split_confirm_install))
-                                }
-                            },
-                            dismissButton = { TextButton(onClick = { confirmSplits = false }) { Text(stringResource(R.string.action_cancel)) } },
-                        )
+                    verdict == VersionVerdict.NEWER -> {
+                        BigButton(stringResource(R.string.action_update_to, releaseLabel(release)), enabled = state.canStartInstall, onClick = vm::onInstallClicked)
+                        OpenButton(subject, state, app, primary = false)
+                    }
+                    else -> {
+                        OpenButton(subject, state, app, primary = true)
+                        if (verdict == VersionVerdict.UNKNOWN) {
+                            OutlinedButton(onClick = vm::onInstallClicked, enabled = state.canStartInstall, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.action_check_update))
+                            }
+                        } else {
+                            Text(stringResource(R.string.primary_up_to_date), style = MaterialTheme.typography.bodyLarge)
+                        }
                     }
                 }
-                is InstallUiState.Blocked -> {
-                    Text(stringResource(R.string.install_blocked), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
-                    Report(install.report, state.subject?.repo?.path.orEmpty())
+                VersionLine(state, release)
+            }
+            is InstallUiState.Downloading -> Progress(
+                if (install.total > 0) install.done.toFloat() / install.total else null,
+                stringResource(R.string.primary_downloading, if (install.total > 0) (install.done * 100 / install.total).toInt() else 0),
+            )
+            InstallUiState.Verifying -> Progress(null, stringResource(R.string.verifying))
+            is InstallUiState.Installing -> Progress(
+                null,
+                stringResource(if (install.waitingForUser) R.string.primary_confirm_in_dialog else R.string.primary_installing),
+            )
+            is InstallUiState.Verified -> {
+                // Ide akkor jutunk, ha a háttérfeladat már előkészítette a frissítést, vagy split-készlethez megerősítés kell.
+                val splitRisk = install.prepared.report.systemVerifiedSplits > 0
+                var confirmSplits by remember(install) { mutableStateOf(false) }
+                Text(stringResource(R.string.primary_ready), style = MaterialTheme.typography.bodyLarge)
+                if (splitRisk) SplitSetNotice()
+                BigButton(stringResource(if (state.installed != null) R.string.action_update_now else R.string.action_install_now), enabled = !state.installBlockedByRepo) {
+                    if (splitRisk) confirmSplits = true else vm.onConfirmInstall()
                 }
-                is InstallUiState.DownloadFailed -> {
-                    val reason = downloadFailureText(install.reason, install.detail)
-                    Text(
-                        stringResource(if (install.resumable) R.string.download_failed_resumable else R.string.download_failed, reason),
-                        color = MaterialTheme.colorScheme.error,
+                if (confirmSplits) {
+                    AlertDialog(
+                        onDismissRequest = { confirmSplits = false },
+                        title = { Text(stringResource(R.string.split_confirm_title)) },
+                        text = { Text(stringResource(R.string.split_confirm_text)) },
+                        confirmButton = {
+                            ObscuredTouchGuard()
+                            TextButton(onClick = { confirmSplits = false; vm.onConfirmInstall(splitRiskAccepted = true) }) {
+                                Text(stringResource(R.string.split_confirm_install))
+                            }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmSplits = false }) { Text(stringResource(R.string.action_cancel)) } },
                     )
-                    OutlinedButton(onClick = vm::onInstallClicked) { Text(stringResource(R.string.action_retry)) }
                 }
-                is InstallUiState.Installing -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.installing))
+            }
+            is InstallUiState.Succeeded -> Succeeded(install, app)
+            is InstallUiState.Blocked -> {
+                ProblemText(stringResource(R.string.primary_blocked))
+            }
+            is InstallUiState.DownloadFailed -> {
+                val reason = downloadFailureText(install.reason, install.detail)
+                ProblemText(stringResource(if (install.resumable) R.string.download_failed_resumable else R.string.download_failed, reason))
+                BigButton(stringResource(R.string.action_retry), onClick = vm::onInstallClicked)
+            }
+            is InstallUiState.Failed -> {
+                val cancelled = install.status == PackageInstaller.STATUS_FAILURE_ABORTED && install.developerVerificationReason == null
+                ProblemText(if (cancelled) stringResource(R.string.install_cancelled) else stringResource(R.string.install_failed, failureText(install.status, install.developerVerificationReason)))
+                install.explanation?.let { intent ->
+                    TextButton(onClick = { startSafely(context, intent) }) { Text(stringResource(R.string.action_more_info)) }
                 }
-                is InstallUiState.Succeeded -> Succeeded(install, app)
-                is InstallUiState.Failed -> {
-                    val text = if (install.status == PackageInstaller.STATUS_FAILURE_ABORTED && install.developerVerificationReason == null) {
-                        stringResource(R.string.install_cancelled)
-                    } else {
-                        stringResource(R.string.install_failed, failureText(install.status, install.developerVerificationReason))
-                    }
-                    Text(text, color = MaterialTheme.colorScheme.error)
-                    install.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
-                    install.explanation?.let { intent ->
-                        TextButton(onClick = { startSafely(context, intent) }) { Text(stringResource(R.string.action_more_info)) }
-                    }
-                    OutlinedButton(onClick = vm::onInstallClicked) { Text(stringResource(R.string.action_retry)) }
-                }
-                is InstallUiState.StartFailed -> {
-                    val reason = if (install.reason == InstallStart.REASON_CONTENT_MISMATCH) stringResource(R.string.install_start_content_mismatch) else install.reason
-                    Text(stringResource(R.string.install_failed, reason), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = vm::onInstallClicked) { Text(stringResource(R.string.action_retry)) }
-                }
-                InstallUiState.IdentityUnconfirmed -> {
-                    Text(stringResource(R.string.install_identity_unconfirmed), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = vm::onInstallClicked) { Text(stringResource(R.string.action_retry)) }
-                }
+                BigButton(stringResource(R.string.action_retry), onClick = vm::onInstallClicked)
+            }
+            is InstallUiState.StartFailed -> {
+                val reason = if (install.reason == InstallStart.REASON_CONTENT_MISMATCH) stringResource(R.string.install_start_content_mismatch) else install.reason
+                ProblemText(stringResource(R.string.install_failed, reason))
+                BigButton(stringResource(R.string.action_retry), onClick = vm::onInstallClicked)
+            }
+            InstallUiState.IdentityUnconfirmed -> {
+                ProblemText(stringResource(R.string.install_identity_unconfirmed))
+                BigButton(stringResource(R.string.action_retry), onClick = vm::onInstallClicked)
             }
         }
     }
     Dialogs(state, vm, app)
 }
 
+/** Nagy, teljes szélességű gomb: gyengénlátóknak is jól látható és könnyen megnyomható (D-153). */
+@Composable
+private fun BigButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Text(text, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** Az alkalmazás megnyitása, ha telepítve van és indítható. */
+@Composable
+private fun OpenButton(subject: AppSubject, state: DetailsUiState, app: RepoShelfApplication, primary: Boolean) {
+    val context = LocalContext.current
+    val packageName = subject.packageName ?: return
+    if (state.installed == null) return
+    val launch = remember(packageName, state.installed) { app.container.installedPackages.launchIntent(packageName) } ?: return
+    if (primary) {
+        BigButton(stringResource(R.string.action_open_app)) { startSafely(context, launch) }
+    } else {
+        OutlinedButton(onClick = { startSafely(context, launch) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_open_app)) }
+    }
+}
+
+@Composable
+private fun VersionLine(state: DetailsUiState, release: io.github.x1wer.reposhelf.core.model.Release) {
+    val context = LocalContext.current
+    val size = selectedAssets(state.selection)?.sumOf { it.size }?.let { Formatter.formatShortFileSize(context, it) }
+    val latest = stringResource(R.string.primary_latest_version, releaseLabel(release))
+    Text(listOfNotNull(latest, size).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+    state.installed?.let { Text(stringResource(R.string.details_installed_version, it.versionName ?: it.versionCode.toString()), style = MaterialTheme.typography.bodyMedium) }
+}
+
+private fun releaseLabel(release: io.github.x1wer.reposhelf.core.model.Release): String =
+    release.name?.takeIf { it.isNotBlank() && it.length <= 40 } ?: release.tagName
+
+@Composable
+private fun Progress(fraction: Float?, text: String) {
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (fraction != null) {
+            LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp))
+        } else {
+            LinearProgressIndicator(Modifier.fillMaxWidth().heightIn(min = 8.dp))
+        }
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun ProblemText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
+/** A vizsgálat technikai részletei (a „Részletek” alatt): előzetes becslés, a tényleges vizsgálat, a rendszer üzenete. */
+@Composable
+private fun TechnicalSection(state: DetailsUiState) {
+    if (state.release == null) return
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(stringResource(R.string.install_section))
+            if (state.readyFromBackground && state.install is InstallUiState.Verified) {
+                Text(stringResource(R.string.details_ready_from_background), style = MaterialTheme.typography.bodySmall)
+            }
+            when (val install = state.install) {
+                is InstallUiState.Blocked -> Text(stringResource(R.string.install_blocked), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleSmall)
+                is InstallUiState.Failed -> install.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                else -> Unit
+            }
+            val report = state.report
+            if (report != null) Report(report, state.subject?.repo?.path.orEmpty()) else Preliminary(state.preliminary)
+        }
+    }
+}
+
 @Composable
 private fun Succeeded(install: InstallUiState.Succeeded, app: RepoShelfApplication) {
     val context = LocalContext.current
-    Text(stringResource(R.string.install_success, install.versionName ?: install.packageName), style = MaterialTheme.typography.titleSmall)
+    Text(
+        stringResource(R.string.install_success, install.versionName ?: install.packageName),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
     if (!install.verified) Text(stringResource(R.string.install_success_unverified), color = MaterialTheme.colorScheme.error)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        app.container.installedPackages.launchIntent(install.packageName)?.let { launch ->
-            Button(onClick = { startSafely(context, launch) }) { Text(stringResource(R.string.action_open_app)) }
-        }
-        OutlinedButton(onClick = { startSafely(context, app.container.installedPackages.appInfoIntent(install.packageName)) }) {
-            Text(stringResource(R.string.action_app_info))
-        }
+    app.container.installedPackages.launchIntent(install.packageName)?.let { launch ->
+        BigButton(stringResource(R.string.action_open_app)) { startSafely(context, launch) }
+    }
+    OutlinedButton(onClick = { startSafely(context, app.container.installedPackages.appInfoIntent(install.packageName)) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.action_app_info))
     }
     // Parancsikon felajánlása, ahol a launcher támogatja (C. 8.). A launcher alapból is kiteheti az ikont.
     var shortcutMessage by remember { mutableStateOf<Int?>(null) }

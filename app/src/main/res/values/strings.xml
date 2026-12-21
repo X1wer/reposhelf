@@ -71,6 +71,16 @@
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_hungarian" translatable="false">Magyar</string>
-    <string name="appearance_text_size_note">Text size follows the system font size setting.</string>
+    <string name="appearance_text_size_note">The size multiplies the phone’s own font size (Android Settings → Display), so the two add up.</string>
 
+
+    <!-- Szövegméret és -vastagság, fejlesztői nézet (D-153) -->
+    <string name="appearance_text_size">Text size</string>
+    <string name="text_size_percent">%1$d%%</string>
+    <string name="appearance_text_weight">Text thickness</string>
+    <string name="text_weight_normal">Normal</string>
+    <string name="text_weight_semibold">Semi-bold</string>
+    <string name="text_weight_bold">Bold</string>
+    <string name="appearance_text_sample">Sample: this is how text looks in RepoShelf.</string>
+    <string name="appearance_developer_view">Developer view: show all details on app pages</string>
 </resources>

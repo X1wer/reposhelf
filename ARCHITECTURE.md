@@ -158,8 +158,13 @@ The catalog repository holds one JSON file per app (`apps/<id>.json`); a determi
 `docs/SCHEMA.md` for the format.
 
 - **Fields:** required `id`, `name`, `source.provider`, `source.repository`, `category`; optional `source.repositoryId`,
-  `packageName`, `signingCertSha256`, `minVersionCode`, `keywords`, `assetFilter`. No descriptions, icons or screenshots:
+  `packageName`, `signingCertSha256`, `minVersionCode`, `keywords`, `assetFilter`. No descriptions or screenshots:
   those come from the repository.
+- **Icons:** an entry may have `iconSha256`, computed by the catalog build from `icons/<id>.png`; the image is published
+  next to the catalog (`icons/<id>.png`). Because the hash is in the signed catalog, the client shows the image only if
+  its SHA-256 matches (built-in copies in `assets/catalog/icons/`, otherwise downloaded once from
+  `raw.githubusercontent.com`, at most 128 KiB, decoded only after a size check). An invalid hash drops only the icon.
+  Installed apps show Android's own icon instead; without either, the first letter of the name is shown.
 - **Versioning:** the major schema version is in the path (`dist/v1/`). Compatible additions keep the version; the client
   ignores unknown fields. A newer `schemaVersion` is not processed: the last valid catalog stays and the UI asks to update
   the app.
@@ -239,7 +244,14 @@ runs, which is not an error:
 6. the update passed every check with the installed app's signer and has no critical finding;
 7. no open critical (or unacknowledged warning-level) security warning for the app; not a split set.
 
-Android may still ask for confirmation; RepoShelf then notifies the user. **(Not implemented:** `GENTLE_UPDATE` /
+Android may still ask for confirmation; RepoShelf then notifies the user.
+
+**User-initiated updates:** when the user taps "Update" on the app page (or "Download and install" for RepoShelf itself),
+the download, the check and the installation run in one go, and the session also asks for `USER_ACTION_NOT_REQUIRED` –
+the tap is the user's confirmation. The same `InstallInitiator` limits apply (updates only, never a split set), Android
+decides with the same platform rules (installer of record / update ownership, target SDK), and if it does not allow it,
+its normal confirmation window appears. With an open critical security warning for the app the session keeps
+`USER_ACTION_REQUIRED`. **(Not implemented:** `GENTLE_UPDATE` /
 `commitSessionAfterInstallConstraintsAreMet`, and user pre-approval.) On the Android 17 emulator an update was installed
 without a dialog; behavior under the 2027 developer verification rules is not yet verified.
 

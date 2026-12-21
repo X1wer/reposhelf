@@ -83,7 +83,7 @@
     <string name="self_state_install_failed">The installation failed: %1$s</string>
     <string name="self_state_cancelled">The installation was cancelled.</string>
     <string name="self_state_interrupted">The last self-update (%1$s) did not finish. You can start it again.</string>
-    <string name="self_download">Download and verify</string>
+    <string name="self_download">Download and install</string>
     <string name="self_install">Install</string>
     <string name="self_allow">Allow installing</string>
     <string name="self_reason_unknown">unknown reason</string>

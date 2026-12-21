@@ -51,6 +51,9 @@ import io.github.x1wer.reposhelf.core.update.RepoIdentityVerdict
 import io.github.x1wer.reposhelf.core.update.StepResult
 import io.github.x1wer.reposhelf.core.update.UpdateFailure
 import io.github.x1wer.reposhelf.core.data.safety.SecurityWarning
+import io.github.x1wer.reposhelf.core.update.InstalledVersion
+import io.github.x1wer.reposhelf.core.update.VersionResolver
+import io.github.x1wer.reposhelf.core.update.VersionVerdict
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -129,9 +132,26 @@ data class DetailsUiState(
     val identityMismatch: String? = null,
     /** A katalógus aláírtan rögzíti az azonosítót: az eltérést a felhasználó nem fogadhatja el. */
     val identityPinnedByCatalog: Boolean = false,
+    /** A legutóbbi tényleges vizsgálat eredménye (a részletekben a telepítés után is látszik; D-153). */
+    val report: VerificationReport? = null,
 ) {
     /** Azonos néven más repó: a telepítés tiltva (C. 19.). */
     val installBlockedByRepo: Boolean get() = tracked?.repoState == RepoState.ID_CHANGED || identityMismatch != null
+
+    /**
+     * A kiválasztott kiadás a telepítetthez képest (a fő gomb felirata: telepítés, frissítés vagy megnyitás; D-153).
+     * Letöltés előtt csak becslés (verziónév, kiadás-azonosság); a végleges döntést a vizsgálat hozza.
+     */
+    val versionVerdict: VersionVerdict
+        get() {
+            val candidate = release ?: return VersionVerdict.UNKNOWN
+            val current = installed ?: return VersionVerdict.NOT_INSTALLED
+            return VersionResolver.resolve(candidate, null, InstalledVersion(current.versionCode, current.versionName, tracked?.installedRelease)).verdict
+        }
+
+    /** Van-e kiválasztható, telepíthető állomány, és nem tiltja-e a repó azonosságának változása. */
+    val canStartInstall: Boolean
+        get() = release != null && selection != null && selection !is AssetSelection.NoInstallable && !installBlockedByRepo
 }
 
 class DetailsViewModel(private val key: DetailsKey, private val container: AppContainer) : ViewModel() {
@@ -152,6 +172,13 @@ class DetailsViewModel(private val key: DetailsKey, private val container: AppCo
     /** Az előzményekhez (C. 15.): a telepítés előtti verzió és a módszer, a telepítés indításakor rögzítve. */
     private var historyFrom: Version? = null
     private var historyMethod = InstallMethod.MANUAL
+
+    /**
+     * Egy gombnyomás (D-153): a felhasználó a „Telepítés”/„Frissítés” gombbal a letöltést, az ellenőrzést ÉS a telepítést
+     * kérte. Sikeres vizsgálat után a telepítés magától indul; kivétel a split-készlet, amelyhez kifejezett megerősítés
+     * kell (D-128), és a kétértelmű állományválasztás.
+     */
+    private var installAfterVerify = false
 
     private val trackedId = MutableStateFlow<Long?>(null)
 
@@ -343,6 +370,7 @@ class DetailsViewModel(private val key: DetailsKey, private val container: AppCo
 
     fun onInstallClicked() {
         if (_state.value.installBlockedByRepo) return
+        installAfterVerify = true
         when (val selection = _state.value.selection) {
             is AssetSelection.Single -> startDownload(listOf(selection.asset))
             is AssetSelection.SplitSet -> startDownload(listOf(selection.base) + selection.splits)
@@ -353,10 +381,14 @@ class DetailsViewModel(private val key: DetailsKey, private val container: AppCo
 
     fun onAssetChosen(asset: ReleaseAsset) {
         if (_state.value.installBlockedByRepo) return
+        installAfterVerify = true
         startDownload(listOf(asset))
     }
 
-    fun dismissInstallDialog() = _state.update { it.copy(install = InstallUiState.Idle) }
+    fun dismissInstallDialog() {
+        installAfterVerify = false
+        _state.update { it.copy(install = InstallUiState.Idle) }
+    }
 
     /**
      * A képernyő előtérbe kerülésekor: a telepített verzió újraolvasása (közben máshol frissíthették vagy eltávolíthatták;
@@ -463,8 +495,17 @@ class DetailsViewModel(private val key: DetailsKey, private val container: AppCo
                         is PreparedInstall.Blocked -> InstallUiState.Blocked(prepared.report)
                         is PreparedInstall.DownloadFailed -> InstallUiState.DownloadFailed(prepared.reason, prepared.detail, prepared.resumable)
                     },
+                    report = when (prepared) {
+                        is PreparedInstall.Ready -> prepared.report
+                        is PreparedInstall.Blocked -> prepared.report
+                        is PreparedInstall.DownloadFailed -> it.report
+                    },
                 )
             }
+            // Egy gombnyomás (D-153): a sikeres vizsgálat után a telepítés magától indul (split-készletnél nem, D-128).
+            val proceed = installAfterVerify && prepared is PreparedInstall.Ready && prepared.report.systemVerifiedSplits == 0
+            installAfterVerify = false
+            if (proceed) onConfirmInstall()
         }
     }
 
@@ -484,7 +525,12 @@ class DetailsViewModel(private val key: DetailsKey, private val container: AppCo
             committedFiles = verified.prepared.files
             _state.value.tracked?.id?.let { container.backgroundUpdates.readyUpdates.remove(it) }
             verifiedFromBackground = false
-            when (val start = container.installCoordinator.install(verified.prepared, target)) {
+            // A felhasználó a gombbal kifejezetten kérte a telepítést: frissítésnél (és csak ott, InstallInitiator) a rendszer
+            // jóváhagyó ablaka elmaradhat, ahol az Android ezt hivatalosan engedi (installer of record / update ownership,
+            // a célalkalmazás targetSdk-ja; C. 12.4., D-153). Ha nem engedi, a rendszer kér jóváhagyást, ez normál működés.
+            // Fennálló kritikus figyelmeztetésnél marad a rendszer jóváhagyása is.
+            val withoutSystemPrompt = warnings.value.none { it.severity == Severity.CRITICAL }
+            when (val start = container.installCoordinator.install(verified.prepared, target, unattended = withoutSystemPrompt)) {
                 is StepResult.Ok -> sessionId = start.value
                 is StepResult.Blocked -> {
                     finishSession()

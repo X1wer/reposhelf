@@ -95,9 +95,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(factory = SettingsVi
             Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.settings_defaults_note), style = MaterialTheme.typography.bodySmall)
+            // A megjelenés (betűméret, vastagság) áll legelöl: gyengénlátóknak ez a legfontosabb beállítás (D-153).
+            Text(stringResource(R.string.appearance_section), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            AppearanceSection(container)
 
             Section(stringResource(R.string.settings_section_checks))
+            Text(stringResource(R.string.settings_defaults_note), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.settings_frequency), style = MaterialTheme.typography.bodyLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CheckFrequency.entries.forEach { frequency ->
@@ -154,9 +157,6 @@ fun SettingsScreen(viewModel: SettingsViewModel = viewModel(factory = SettingsVi
             }
             if (!notificationsAllowed) Text(stringResource(R.string.notif_disabled_banner), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             OutlinedButton(onClick = { startSafely(context, container.notifier.settingsIntent()) }) { Text(stringResource(R.string.action_notification_settings)) }
-
-            Section(stringResource(R.string.appearance_section))
-            AppearanceSection(container)
 
             Section(stringResource(R.string.transfer_section))
             TransferSection(container)

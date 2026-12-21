@@ -54,6 +54,8 @@ data class CatalogAppEntity(
     val assetFilter: String?,
     val searchName: String,
     val searchKeywords: String,
+    /** Az ikon SHA-256-ja (v8, D-153). */
+    val iconSha256: String? = null,
 ) {
     companion object {
         const val KEYWORD_SEPARATOR = '\u001F'

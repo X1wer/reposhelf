@@ -74,7 +74,8 @@ A fő képernyők: **Felfedezés**, **Alkalmazásaim** (a navigációs sávban �
 
 ## 3. A katalógus böngészése
 
-A **Felfedezés** képernyő a katalógust mutatja.
+A **Felfedezés** képernyő a katalógust mutatja: minden alkalmazást az ikonjával, nevével és kategóriájával (a repó
+útvonala fejlesztői nézetben látszik, lásd: [Beállítások](#10-beállítások)).
 
 - **Keresés** („Alkalmazások keresése”): név, kulcsszó vagy kategória szerint. Szórészletre is talál („gall” → „Gallery”),
   több szó szűkíti a találatokat, az ékezet és a kis- és nagybetű nem számít („terkep” → „Térkép”). A keresés csak a
@@ -89,10 +90,14 @@ A **Felfedezés** képernyő a katalógust mutatja.
 > „A katalógusban szereplés nem jelent biztonsági tanúsítást.” A katalógus csak azt rögzíti, melyik repóból származik egy
 > alkalmazás (és egyes alkalmazásoknál a csomagazonosítót és az aláíró kulcsot). Lásd: [DISCLAIMER.hu.md](DISCLAIMER.hu.md).
 
+**Ikonok:** telepített alkalmazásnál a RepoShelf az Android saját ikonját mutatja. Egyébként az aláírt katalógusban
+tárolt ikont – de csak akkor, ha egyezik a katalógusban rögzített ellenőrzőösszeggel –, vagy ha nincs ilyen, a név
+kezdőbetűjét.
+
 Egy alkalmazásra koppintva megnyílik az **adatlapja**. Az adatlap a GitHubról töltődik be: fejlesztő, repó, licenc,
 leírás, legújabb kiadás és dátuma, kiadási megjegyzések, letöltési méret és a projekt README-je. Ha valami hiányzik, az
-adatlap ezt kiírja („A repónak nincs leírása.”, „Licenc: nincs megadva”, „Ikon nem érhető el”) – a RepoShelf nem talál ki
-adatot. Telepítés előtt az alkalmazásoknak többnyire nincs ikonja; képernyőképek helyett a README képei látszanak.
+adatlap ezt kiírja („A repónak nincs leírása.”, „Licenc: nincs megadva”) – a RepoShelf nem talál ki adatot. Képernyőképek
+helyett a README képei látszanak.
 
 **A README megjelenítése:** a README formázott szövegként, böngészőmotor nélkül jelenik meg. A GitHubon tárolt képek
 automatikusan betöltődnek; más weboldalak képei csak a „Külső képek betöltése” gombra, mert a betöltésük felfedi az
@@ -103,18 +108,34 @@ A **Megosztás** (az adatlapon) a repó webcímét küldi el egy másik alkalmaz
 
 ## 4. Alkalmazások telepítése
 
-Az adatlap **Telepítés** részében:
+Az adatlap szándékosan egyszerű: felül az alkalmazás ikonja és neve, alatta **egyetlen nagy gomb**, egy rövid leírás és a
+**Részletek megjelenítése**.
+
+- A nagy gomb felirata **Telepítés** (még nincs telepítve), **Frissítés: …** (újabb verzió érhető el) vagy **Megnyitás**
+  (már a legújabb verzió van fent). **Egy gombnyomás mindent elvégez:** letöltés, ellenőrzés és telepítés. Közben a gomb
+  helyén látszik, mi történik („Letöltés… 45%”, „A letöltött csomag ellenőrzése…”, „Telepítés…”).
+- Először a RepoShelf elmagyarázza, hogy az „Ismeretlen alkalmazások telepítése” engedélyre van szüksége; a „Beállítások
+  megnyitása” a rendszer kapcsolójához visz. Engedélyezd a RepoShelfnek, majd lépj vissza: a telepítés magától folytatódik.
+- Egy alkalmazás **első telepítésénél** az Android mindig a saját ablakában kér megerősítést („Az első telepítésnél az
+  Android megerősítést kér.”).
+- A RepoShelf által telepített alkalmazások **frissítése az Android megerősítő ablaka nélkül** megy, ahol az Android ezt
+  hivatalosan engedi (Android 12+, a RepoShelf az alkalmazás telepítője, és a frissítés friss Android-verziót céloz –
+  lásd: [8. fejezet](#8-automatikus-frissítések)). Egyébként az Android megmutatja az ablakát; ez normál működés. Amíg az
+  alkalmazáshoz nyitott kritikus biztonsági figyelmeztetés tartozik, az Android ablaka mindig megjelenik.
+- Ha egy ellenőrzés nem sikerül, semmi nem települ: „A biztonságod érdekében a RepoShelf ezt a változatot nem telepíti.
+  Az okát a „Részletek megjelenítése” alatt látod.”
+- Telepítés után a nagy gomb **Megnyitás** lesz. Ha az indítód támogatja, a RepoShelf felajánlja a „Parancsikon
+  hozzáadása” lehetőséget – erre csak akkor van szükség, ha az indító magától nem tett ki ikont.
+
+A **Részletek megjelenítése** minden mást megmutat (fejlesztői nézetben alapból nyitva van):
 
 1. Az **Előzetes becslés (letöltés előtt)** azt mutatja, ami letöltés nélkül tudható: van-e telepíthető csomag, a
    készülék processzorához készült-e, van-e elég tárhely, és előzetes kiadás-e. „Nem garancia”: a minimális
    Android-verzió, a csomagazonosító és az aláírás csak a letöltés után ellenőrizhető.
-2. Koppints a **Letöltés és ellenőrzés** gombra. Először a RepoShelf elmagyarázza, hogy az „Ismeretlen alkalmazások
-   telepítése” engedélyre van szüksége; a „Beállítások megnyitása” a rendszer kapcsolójához visz. Engedélyezd a
-   RepoShelfnek. Minden telepítéshez ezután is a te jóváhagyásod kell.
-3. Letöltés előtt a RepoShelf ellenőrzi, hogy a repó még mindig ugyanaz-e (az állandó GitHub-azonosítója alapján). Ha ez
+2. Letöltés előtt a RepoShelf ellenőrzi, hogy a repó még mindig ugyanaz-e (az állandó GitHub-azonosítója alapján). Ha ez
    épp nem ellenőrizhető (nincs kapcsolat, elfogyott a kérési keret), semmi nem töltődik le.
-4. A letöltés közvetlenül a GitHubról, HTTPS-en történik. Ha megszakad, az „Újra” onnan folytatja, ahol abbamaradt.
-5. A **Tényleges vizsgálat (letöltött csomag)** minden ellenőrzést az eredményével mutat („Rendben” / „Figyelmeztetés” /
+3. A letöltés közvetlenül a GitHubról, HTTPS-en történik. Ha megszakad, az „Újra” onnan folytatja, ahol abbamaradt.
+4. A **Tényleges vizsgálat (letöltött csomag)** minden ellenőrzést az eredményével mutat („Rendben” / „Figyelmeztetés” /
    „Sikertelen” / „Nem ellenőrzött”): fájlméret, a letöltött fájl SHA-256-ja, a GitHub által közölt ellenőrzőösszeg,
    csomagszerkezet, csomagazonosító, verziókód, minimális és cél-Android-verzió, processzor-architektúra, valamint
    **az aláírás három külön szinten**:
@@ -123,12 +144,11 @@ Az adatlap **Telepítés** részében:
       katalógusban rögzített aláíróval” vagy „Első telepítés: az aláíró most kerül rögzítésre (trust on first use)”.
    3. *A kiadó megbízhatósága* – „Kriptográfiailag nem ellenőrizhető”. A RepoShelf a forrást mutatja, „biztonságos”
       minősítést nem ad.
-   Az aláíró tanúsítvány SHA-256 ujjlenyomata is látszik, így összevetheted azzal, amit a fejlesztő közzétesz.
-6. Koppints a **Telepítés** gombra. Az Android a saját jóváhagyó ablakát mutatja. Ha kritikus problémát talált, a gomb
-   helyén ez áll: „A telepítés tiltva: kritikus problémát találtunk.”
-7. Telepítés után a RepoShelf visszaolvassa és megerősíti a telepített verziót. A „Megnyitás” elindítja az alkalmazást.
-   Ha az indítód támogatja, a RepoShelf felajánlja a „Parancsikon hozzáadása” lehetőséget – erre csak akkor van szükség,
-   ha az indító magától nem tett ki ikont.
+   Az aláíró tanúsítvány SHA-256 ujjlenyomata is látszik, így összevetheted azzal, amit a fejlesztő közzétesz. Az
+   eredmény a telepítés után is látható marad.
+5. Követés, kedvencek, az alkalmazásonkénti frissítési szabályok, a kiadás (előzetes kiadásnál „Előzetes kiadás
+   választása”), a kiadási megjegyzések és a README. „A legújabb verzió letöltése, ellenőrzése és telepítése” akkor is
+   újratelepíti a kiválasztott kiadást, ha a nagy gomb „Megnyitás”.
 
 **Több csomag egy kiadásban:** a RepoShelf a processzorodhoz illő csomagot választja (például `arm64-v8a` vagy
 „universal” APK). Ha nem tud dönteni, megkérdez („Válassz telepítőcsomagot”). Az app bundle (`.aab`) és az olyan
@@ -298,11 +318,16 @@ A RepoShelf hét értesítési csatornát használ; ezeket az Android értesít�
 **Értesítések**
 - „Értesítés az elérhető frissítésekről” és link a rendszer értesítési beállításaihoz.
 
-**Megjelenés**
+**Megjelenés** (a Beállítások legelején)
+- „Betűméret”: 100%-tól 200%-ig. A telefon saját betűméretét (Android-beállítások → Kijelző) szorozza, így a kettő
+  összeadódik.
+- „Betűvastagság”: Normál, Félkövér vagy Vastag – a RepoShelf minden szövege legalább ilyen vastag lesz.
+- Egy mintasor azonnal mutatja az eredményt.
 - „Téma”: a rendszer szerint, világos vagy sötét. „A háttérkép színeinek használata” (Android 12+).
 - „Nyelv”: a rendszer szerint, English vagy Magyar. Android 13-tól ez ugyanaz, mint az alkalmazás nyelve az Android
   beállításaiban.
-- A betűméret a rendszer betűméret-beállítását követi.
+- „Fejlesztői nézet: az adatlapokon minden részlet látszik”: az adatlapok minden részlettel nyílnak meg, és a
+  katalóguslistában a repó útvonala is látszik. Alapból ki.
 
 **Exportálás és importálás**
 - Az „Exportálás…” a követett és kedvenc alkalmazásokat, a saját forrásokat és az alkalmazásonkénti szabályokat egy
@@ -317,7 +342,7 @@ A RepoShelf hét értesítési csatornát használ; ezeket az Android értesít�
 
 **A RepoShelf frissítése** (GitHub-változat)
 - „A RepoShelf frissítéseinek automatikus keresése” (az első indításkor adott válaszod), „Keresés most”, majd „Letöltés és
-  ellenőrzés” és „Telepítés”. A RepoShelf ugyanazokkal az ellenőrzésekkel frissíti magát, mint a többi alkalmazást; az
+  telepítés” (egy gombnyomás; a „Telepítés” csak akkor jelenik meg, ha a frissítést a háttérfeladat már előkészítette). A RepoShelf ugyanazokkal az ellenőrzésekkel frissíti magát, mint a többi alkalmazást; az
   aláíró kulcsnak egyeznie kell a telepített RepoShelfével. Az F-Droid-változatban ez áll: „Ebben a változatban nincs
   saját frissítés.”
 
@@ -369,7 +394,7 @@ bejegyzést őrzi meg.
 | Hiba | Magyarázat |
 |---|---|
 | „Engedély szükséges” a letöltés előtt | Engedélyezd a RepoShelfet az „Ismeretlen alkalmazások telepítése” beállításban („Beállítások megnyitása”). |
-| Egy telepített alkalmazásnál ez áll: „Nincs telepítve (vagy a RepoShelf számára nem látható)” | A RepoShelf csak az indítóikonos alkalmazásokat látja, és a katalógusbeli alkalmazások csomagazonosítóját az első ellenőrzött letöltésből tanulja meg. Használd egyszer a „Letöltés és ellenőrzés” gombot. |
+| Egy telepített alkalmazásnál ez áll: „Nincs telepítve (vagy a RepoShelf számára nem látható)” | A RepoShelf csak az indítóikonos alkalmazásokat látja, és a katalógusbeli alkalmazások csomagazonosítóját az első ellenőrzött letöltésből tanulja meg. Koppints egyszer a „Telepítés” gombra: a RepoShelf az ellenőrzött letöltésből megtanulja a csomagazonosítót (ha ugyanez a verzió már fent van, az Android egyszerűen újratelepíti). |
 | „Elérted a GitHub API korlátját” | A névtelen keret IP-címenként óránként 60 kérés, amelyen a hálózatodon lévő többi eszköz is osztozik (például a mobilszolgáltatók közös címein). Várj a kiírt időpontig. |
 | „Ennek a repónak nincs olyan kiadása, amely telepíthető Android-csomagot (APK) tartalmaz.” | A projekt nem tesz közzé APK-t a GitHub Releases oldalon. A RepoShelf forráskódból nem fordít. |
 | A kiadásban csak `.aab`, `.apks` vagy `.xapk` van | Ezeket a formátumokat a RepoShelf nem tudja telepíteni. |

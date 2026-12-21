@@ -72,6 +72,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by appearance.theme.collectAsState()
             val dynamicColor by appearance.dynamicColor.collectAsState()
+            val textSize by appearance.textSize.collectAsState()
+            val textWeight by appearance.textWeight.collectAsState()
             val dark = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -83,7 +85,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            RepoShelfTheme(darkTheme = dark, dynamicColor = dynamicColor) {
+            RepoShelfTheme(darkTheme = dark, dynamicColor = dynamicColor, textSize = textSize, textWeight = textWeight) {
                 val request by openTracked.collectAsState()
                 val selfRequest by openSelf.collectAsState()
                 val dropped by droppedObscuredTouches.collectAsState()
