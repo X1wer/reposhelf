@@ -11,6 +11,15 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-21
+
+### Fixed
+
+- RepoShelf's own update said "no installable release": a release contains both the standard and the F-Droid APK, and
+  the update could not choose between them. It now uses only the standard build. The standard APK is now named
+  `RepoShelf-vX.Y.Z-universal.apk`, so that versions 0.1.0 and 0.2.0, which do not have this fix, can also find it and
+  update themselves.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
