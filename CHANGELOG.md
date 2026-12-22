@@ -13,8 +13,8 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
 
 ### Changed
 
-- The built-in catalog also lists NagyAnyaCsavar, a nut-sorting puzzle for low-vision and older players, with its icon
-  (catalog serial 10).
+- The built-in catalog also lists NagyAnyaCsavar, a nut-sorting puzzle for low-vision and older players, and PDF Ezermester,
+  an offline PDF toolkit, with their icons (catalog serial 11).
 
 ## [0.2.1] - 2026-12-21
 
