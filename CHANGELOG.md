@@ -17,6 +17,8 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
   an offline PDF toolkit, with their icons (catalog serial 11).
 - The built-in catalog pins YTDLP Studio's package name and signing certificate, like every other entry (catalog
   serial 12).
+- The built-in catalog also lists Sétapont, an offline step counter whose points open new levels in Mahjong Nagyi and
+  NagyAnyaCsavar, with its icon (catalog serial 13).
 
 ## [0.2.1] - 2026-12-21
 
