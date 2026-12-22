@@ -21,6 +21,8 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
   levels in Mahjong Nagyi and NagyAnyaCsavar, with its icon (catalog serial 14).
 - The built-in catalog also lists Rövidzár, which covers YouTube Shorts shelves in the official YouTube app, with its
   icon (catalog serial 15).
+- The built-in catalog also lists Fülemüle, an offline voice recorder whose recordings show up in the Zengő player, with
+  its icon (catalog serial 16).
 
 ## [0.2.1] - 2026-12-21
 
