@@ -15,6 +15,8 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
 
 - The built-in catalog also lists NagyAnyaCsavar, a nut-sorting puzzle for low-vision and older players, and PDF Ezermester,
   an offline PDF toolkit, with their icons (catalog serial 11).
+- The built-in catalog pins YTDLP Studio's package name and signing certificate, like every other entry (catalog
+  serial 12).
 
 ## [0.2.1] - 2026-12-21
 
