@@ -19,6 +19,8 @@ The release workflow (`.github/workflows/release.yml`) publishes the section who
   serial 12).
 - The built-in catalog also lists Sétappont (first listed as Sétapont), an offline step counter whose points open new
   levels in Mahjong Nagyi and NagyAnyaCsavar, with its icon (catalog serial 14).
+- The built-in catalog also lists Rövidzár, which covers YouTube Shorts shelves in the official YouTube app, with its
+  icon (catalog serial 15).
 
 ## [0.2.1] - 2026-12-21
 
